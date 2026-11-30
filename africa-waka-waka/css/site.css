@@ -2101,6 +2101,35 @@ body.menu-open .site-header::before {
 .footer-bottom p {
   margin: 0;
 }
+/* Studio credit: a quiet line under the footer, well below the hotel's own logo. */
+.footer-credit {
+  margin-top: 22px;
+  padding-bottom: 6px;
+  display: flex;
+  justify-content: flex-end;
+}
+.footer-credit p {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  opacity: 0.5;
+}
+.footer-credit .credit-name {
+  font-weight: 700;
+}
+.footer-credit img {
+  height: 18px;
+  width: auto;
+  display: block;
+}
+@media (max-width: 640px) {
+  .footer-credit {
+    justify-content: flex-start;
+  }
+}
 .brand--footer .brand-logo {
   height: 96px;
   border-radius: 12px;
