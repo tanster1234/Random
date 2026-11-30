@@ -36,9 +36,9 @@ A slot whose file is missing shows tie-dye art instead (the browser logs a harml
 | File | Where it shows |
 |---|---|
 | `resort.jpg` | Welcome section, under the headline |
-| `room-deluxe.jpg` | Deluxe Single Room card and booking tool |
-| `room-balcony.jpg` | Deluxe Single Room · Balcony, Pool View card and booking tool |
-| `room-suite.jpg` | Executive Suite · Resort View card and booking tool |
+| `room-deluxe.jpg` | Deluxe Suite card and booking tool |
+| `room-balcony.jpg` | Pool View Suite (balcony) card and booking tool |
+| `room-suite.jpg` | Executive Suite (resort view) card and booking tool |
 | `pool.jpg` | "Swimming pool with a view" tile |
 | `lobby.jpg` | Wide band at the end of "Our story" |
 | `day-1.jpg` … `day-7.jpg` | Itinerary cards, Day 1 to Day 7 |
@@ -71,9 +71,9 @@ buttons and the booking totals all read from it. Rates confirmed by the hotel in
 
 | Room | Per night |
 |---|---|
-| Deluxe Single Room | $115 |
-| Deluxe Single Room · Balcony, Pool View | $125 |
-| Executive Suite · Resort View | $145 |
+| Deluxe Suite | $115 |
+| Pool View Suite (balcony) | $125 |
+| Executive Suite (resort view) | $145 |
 
 `index.html` repeats these numbers (the `data-rate` values and the "from $…" buttons) so they
 show before the script loads; change them there too.

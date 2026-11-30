@@ -20,7 +20,7 @@ const counts = (g, t, c, h = 24) => ask(g, 'setRooms', { counts: c, hold_hours: 
   const head = g.tab('Bookings')[0];
   ok('setup: the Bookings headings', head.join('|') === 'Ref|Status|Room|Check-in|Check-out|Nights|Adults|Children|Name|Phone|Email|Source|Booking.com / Expedia number|Airport pickup|Flight lands|Flight|Note|Payment|Price a night ($)|Total ($)|Held until (GMT)|Received (GMT)|Answered (GMT)|ID', head);
   ok('setup: the three room types with rates and how many they sleep', JSON.stringify(g.tab('Rooms').slice(1)) === JSON.stringify([
-    ['deluxe', 'Deluxe Single Room', 115, 2, 2], ['balcony', 'Deluxe Single Room · Balcony, Pool View', 125, 2, 2], ['suite', 'Executive Suite · Resort View', 145, 1, 5]]), g.tab('Rooms'));
+    ['deluxe', 'Deluxe Suite', 115, 2, 2], ['balcony', 'Pool View Suite', 125, 2, 2], ['suite', 'Executive Suite', 145, 1, 5]]), g.tab('Rooms'));
   ok('the hotel\'s counts (2 Deluxe, 2 Pool View, 1 Executive Suite) count from the start', JSON.stringify(left(g, 5, 7)) === '{"deluxe":2,"balcony":2,"suite":1}', left(g, 5, 7));
   const set = Object.fromEntries(g.tab('Settings').slice(1).map((r) => [r[0], r[1]]));
   ok('setup: the sheet\'s own alert email is off (book.php emails the hotel) and the reception link is africawakawaka.com/admin/', set['Alert email'] === 'off' && set['Reception page'] === 'https://africawakawaka.com/admin/', set);
@@ -41,7 +41,7 @@ const counts = (g, t, c, h = 24) => ask(g, 'setRooms', { counts: c, hold_hours: 
   const row = findRow(g, r.ref), v = (h) => row.values[row.col[h] - 1];
   ok('the row has adults, children, pickup, flight and the note', v('Adults') === 2 && v('Children') === 1 && v('Airport pickup') === 'yes' && v('Flight lands') === '14:35' && v('Flight') === 'SN 243' && v('Note') === 'Late check-in please' && v('Source') === 'web',
     [v('Adults'), v('Children'), v('Airport pickup'), v('Flight lands'), v('Flight'), v('Note')]);
-  ok('total and price from the Rooms tab', v('Price a night ($)') === 145 && v('Total ($)') === 290 && v('Room') === 'Executive Suite · Resort View');
+  ok('total and price from the Rooms tab', v('Price a night ($)') === 145 && v('Total ($)') === 290 && v('Room') === 'Executive Suite');
   ok('no extra alert email: book.php sends the emails', g.st.mail.length === 0, g.st.mail);
   ok('email is required', ask(g, 'request', guest({ email: '' })).error === 'bad_email');
   ok('phone is optional', /^AWW-/.test(ask(g, 'request', guest({ phone: '', email: 'b@example.com' })).ref || ''));
@@ -106,7 +106,7 @@ const counts = (g, t, c, h = 24) => ask(g, 'setRooms', { counts: c, hold_hours: 
   counts(g, t, { deluxe: 4, balcony: 4, suite: 2 });
   const head = g.tab('Bookings')[0];
   const put = (row, cells) => { for (const [h, val] of Object.entries(cells)) b.getRange(row, head.indexOf(h) + 1).setValue(val); };
-  put(2, { Status: 'Confirmed', Room: 'executive suite · resort view', 'Check-in': day(3), 'Check-out': day(5), Name: 'Typed in', Adults: 3, Source: 'Booking.com', 'Booking.com / Expedia number': '123' });
+  put(2, { Status: 'Confirmed', Room: 'executive suite', 'Check-in': day(3), 'Check-out': day(5), Name: 'Typed in', Adults: 3, Source: 'Booking.com', 'Booking.com / Expedia number': '123' });
   put(3, { Status: 'confirmed', Room: 'suite', 'Check-in': day(3), 'Check-out': day(4), Name: 'By key', Source: 'walkin' });
   const ov = ask(g, 'overview', { days: 7 }, t);
   const typed = ov.upcoming.find((x) => x.name === 'Typed in'), key = ov.upcoming.find((x) => x.name === 'By key');

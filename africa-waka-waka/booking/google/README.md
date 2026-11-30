@@ -33,7 +33,7 @@ It costs nothing. A Google account and Apps Script are free, and nothing pauses 
    **When you upload a new website zip later**, keep this `booking-config.js`. A zip built before the address was added has an empty one.
 6. **Sign in and set the room counts.**
    - Open `africawakawaka.com/admin` and type the passcode. Small letters and spaces are fine.
-   - **Rooms** already has the hotel's counts: 2 Deluxe, 2 Pool View (Balcony) and 1 Executive Suite. Change them there if a room is added or taken out of use. A request holds its room for 24 hours to start; change that there too.
+   - **Rooms** already has the hotel's counts: 2 Deluxe Suites, 2 Pool View Suites and 1 Executive Suite. Change them there if a room is added or taken out of use. A request holds its room for 24 hours to start; change that there too.
 7. **Enter what is already booked.** Add every confirmed stay still to come: from Booking.com, Expedia, the phone and the desk. Use **Booking.com / Expedia booking** or **Phone or walk-in**. From then on, each new booking from another website goes in the same way, as soon as its email arrives.
 
 ## Bookings from Booking.com and Expedia

@@ -17,7 +17,7 @@ Booking number: 4021998877
 Guest name: Jonas Berg
 Check-in: ${nice(day(3))}
 Check-out: ${nice(day(5))}
-Deluxe Single Room - 2 adults
+Deluxe Suite - 2 adults
 Total price: US$230`;
 
 (async () => {

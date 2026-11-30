@@ -32,9 +32,9 @@
   var AV = {}; // rooms left, by "checkin|checkout"
 
   var ROOMS = [
-    { id: "deluxe", name: "Deluxe Single Room", size: "18 m²", sleeps: 2, beds: "1 Queen bed", rate: 115, art: { kind: "rings", tone: "indigo", seed: 3 }, photo: "assets/photos/room-deluxe.jpg" },
-    { id: "balcony", name: "Deluxe Single Room · Balcony, Pool View", size: "15 m²", sleeps: 2, beds: "1 Queen bed", rate: 125, art: { kind: "stripes", tone: "laterite", seed: 11 }, photo: "assets/photos/room-balcony.jpg" },
-    { id: "suite", name: "Executive Suite · Resort View", size: "31 m²", sleeps: 5, beds: "1 King + 1 Queen", rate: 145, art: { kind: "sunburst", tone: "gold", seed: 7 }, photo: "assets/photos/room-suite.jpg" },
+    { id: "deluxe", name: "Deluxe Suite", size: "18 m²", sleeps: 2, beds: "1 Queen bed", rate: 115, art: { kind: "rings", tone: "indigo", seed: 3 }, photo: "assets/photos/room-deluxe.jpg" },
+    { id: "balcony", name: "Pool View Suite", size: "15 m²", sleeps: 2, beds: "1 Queen bed", rate: 125, art: { kind: "stripes", tone: "laterite", seed: 11 }, photo: "assets/photos/room-balcony.jpg" },
+    { id: "suite", name: "Executive Suite", size: "31 m²", sleeps: 5, beds: "1 King + 1 Queen", rate: 145, art: { kind: "sunburst", tone: "gold", seed: 7 }, photo: "assets/photos/room-suite.jpg" },
   ];
   var LIMITS = { adults: [1, 5], children: [0, 4], nightsMax: 60, monthsAhead: 18 };
 

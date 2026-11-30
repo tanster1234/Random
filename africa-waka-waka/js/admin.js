@@ -34,7 +34,7 @@
   function when(t) { return new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
   function clock(t) { return new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
   function now() { return Date.now() + skew; }
-  function shortRoom(name) { return String(name).replace(/ Single Room/, '').replace(/ · Resort View/, '').replace(/ · Balcony, Pool View/, ' · Balcony'); }
+  function shortRoom(name) { return String(name); }
   /* a number WhatsApp and the phone can dial: Sierra Leone numbers written locally get +232 */
   function intl(p) {
     var d = String(p || '').replace(/\D/g, '');

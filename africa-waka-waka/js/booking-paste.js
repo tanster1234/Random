@@ -61,9 +61,10 @@ var AWWPaste = (function () {
     if (em && !/(no-?reply|booking\.com$|expedia\.com$|africawakawaka)/i.test(em[1])) out.email = em[1];
 
     var rm = null;
-    if (/suite/.test(low)) rm = 'suite';
-    else if (/balcony|pool view/.test(low)) rm = 'balcony';
-    else if (/deluxe|single room|queen/.test(low)) rm = 'deluxe';
+    /* the website's names, and the older ones a listing may still use (Deluxe Single Room, ... Balcony, Pool View) */
+    if (/pool[\s-]*view|balcony/.test(low)) rm = 'balcony';
+    else if (/deluxe|single room/.test(low)) rm = 'deluxe';
+    else if (/executive|resort view|suite/.test(low)) rm = 'suite';
     if (rm && (!rooms || rooms.some(function (r) { return r.key === rm; }))) out.room = rm;
 
     var ad = /(\d)\s*adults?/i.exec(t), ch = /(\d)\s*(?:children|child|kids?)/i.exec(t);

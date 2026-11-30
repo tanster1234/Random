@@ -14,12 +14,12 @@
    The room counts below are the hotel's own (Tanmay, 30 Nov 2026), so they count from the start: COUNTS_FROM stands in for
    "saved" until reception saves counts on /admin. With settings.counts_set_at empty, nothing is ever shown as fully booked. */
 var AWWRules = (function () {
-  /* Rates confirmed by the hotel, September 2026. Rooms: 2 Deluxe, 2 Pool View and 1 Executive Suite, 5 in all (from the hotel
-     through Tanmay, 30 Nov 2026; he called the first two "Deluxe Suites" and "Pool View Suites"). */
+  /* Rates confirmed by the hotel, September 2026. Rooms: 2 Deluxe Suites, 2 Pool View Suites and 1 Executive Suite, 5 in all
+     (from the hotel through Tanmay, 30 Nov 2026, who also asked for the "Suite" names). */
   var ROOMS = [
-    { key: 'deluxe', name: 'Deluxe Single Room', rate_usd: 115, rooms: 2, sleeps: 2 },
-    { key: 'balcony', name: 'Deluxe Single Room · Balcony, Pool View', rate_usd: 125, rooms: 2, sleeps: 2 },
-    { key: 'suite', name: 'Executive Suite · Resort View', rate_usd: 145, rooms: 1, sleeps: 5 }
+    { key: 'deluxe', name: 'Deluxe Suite', rate_usd: 115, rooms: 2, sleeps: 2 },
+    { key: 'balcony', name: 'Pool View Suite', rate_usd: 125, rooms: 2, sleeps: 2 },
+    { key: 'suite', name: 'Executive Suite', rate_usd: 145, rooms: 1, sleeps: 5 }
   ];
   var COUNTS_FROM = '2026-11-30T22:06:22.000Z';  /* when the hotel's counts came in: they count as saved from then */
   var MAX_NIGHTS = 60, DAYS_AHEAD = 548;  /* the booking drawer's own limits: 60 nights, 18 months ahead */
