@@ -20,7 +20,7 @@ var NUMBER_COLS = { nights: 1, adults: 1, children: 1, rate_usd: 1, total_usd: 1
 var ROOM_COLS = [['key', 'Key'], ['name', 'Room'], ['rate_usd', 'Price a night ($)'], ['rooms', 'Rooms'], ['sleeps', 'Sleeps']];
 var SETTINGS = [
   ['hold_hours', 'Hold hours', 24, 'How long a new request keeps its room off sale while reception decides. Set on the reception page.'],
-  ['counts_set_at', 'Room counts saved (GMT)', '', 'When reception last saved the room counts on the reception page.'],
+  ['counts_set_at', 'Room counts saved (GMT)', AWWRules.COUNTS_FROM.slice(0, 10) + ' ' + AWWRules.COUNTS_FROM.slice(11, 19), 'When the room counts on the Rooms tab were last saved. Empty = the website never shows a room as fully booked.'],
   ['alert_email', 'Alert email', 'off', 'book.php on the website already emails each request to the hotel. To get an extra alert from this sheet, put addresses here (separate several with commas). off = no extra alert.'],
   ['reception_page', 'Reception page', 'https://africawakawaka.com/admin/', 'The link in the alert emails.']
 ];

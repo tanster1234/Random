@@ -11,15 +11,17 @@
 
    A room is off sale on a night once confirmed bookings, plus requests still on hold, use every room of that type.
    Requests hold at most half the rooms of a type on a night (rounded down), so a one-room type is never held.
-   Until reception saves the room counts (settings.counts_set_at), nothing is ever shown as fully booked: the website takes
-   requests as it did before, and reception checks each one by hand. */
+   The room counts below are the hotel's own (Tanmay, 30 Nov 2026), so they count from the start: COUNTS_FROM stands in for
+   "saved" until reception saves counts on /admin. With settings.counts_set_at empty, nothing is ever shown as fully booked. */
 var AWWRules = (function () {
-  /* Rates confirmed by the hotel, September 2026. The room counts are placeholders until reception sets the real ones. */
+  /* Rates confirmed by the hotel, September 2026. Rooms: 2 Deluxe, 2 Pool View and 1 Executive Suite, 5 in all (from the hotel
+     through Tanmay, 30 Nov 2026; he called the first two "Deluxe Suites" and "Pool View Suites"). */
   var ROOMS = [
-    { key: 'deluxe', name: 'Deluxe Single Room', rate_usd: 115, rooms: 4, sleeps: 2 },
-    { key: 'balcony', name: 'Deluxe Single Room · Balcony, Pool View', rate_usd: 125, rooms: 4, sleeps: 2 },
-    { key: 'suite', name: 'Executive Suite · Resort View', rate_usd: 145, rooms: 2, sleeps: 5 }
+    { key: 'deluxe', name: 'Deluxe Single Room', rate_usd: 115, rooms: 2, sleeps: 2 },
+    { key: 'balcony', name: 'Deluxe Single Room · Balcony, Pool View', rate_usd: 125, rooms: 2, sleeps: 2 },
+    { key: 'suite', name: 'Executive Suite · Resort View', rate_usd: 145, rooms: 1, sleeps: 5 }
   ];
+  var COUNTS_FROM = '2026-11-30T22:06:22.000Z';  /* when the hotel's counts came in: they count as saved from then */
   var MAX_NIGHTS = 60, DAYS_AHEAD = 548;  /* the booking drawer's own limits: 60 nights, 18 months ahead */
   var ADULTS = [1, 5], CHILDREN = [0, 4];
   /* who a booking came from. web = the website's booking drawer; the rest are added by reception */
@@ -36,7 +38,7 @@ var AWWRules = (function () {
 
   function fresh() {
     return { rooms: ROOMS.map(function (r) { return { key: r.key, name: r.name, rate_usd: r.rate_usd, rooms: r.rooms, sleeps: r.sleeps }; }),
-             settings: { hold_hours: 24, max_nights: MAX_NIGHTS, counts_set_at: null }, bookings: [] };
+             settings: { hold_hours: 24, max_nights: MAX_NIGHTS, counts_set_at: COUNTS_FROM }, bookings: [] };
   }
   function room(s, key) { for (var i = 0; i < s.rooms.length; i++) if (s.rooms[i].key === key) return s.rooms[i]; return null; }
   function limited(s) { return !!s.settings.counts_set_at; }  /* counts saved: the website can say "fully booked" */
@@ -278,7 +280,7 @@ var AWWRules = (function () {
     return out;
   }
 
-  return { ROOMS: ROOMS, SOURCES: SOURCES, OTA: OTA, MAX_NIGHTS: MAX_NIGHTS, DAYS_AHEAD: DAYS_AHEAD, ADULTS: ADULTS, CHILDREN: CHILDREN,
+  return { ROOMS: ROOMS, COUNTS_FROM: COUNTS_FROM, SOURCES: SOURCES, OTA: OTA, MAX_NIGHTS: MAX_NIGHTS, DAYS_AHEAD: DAYS_AHEAD, ADULTS: ADULTS, CHILDREN: CHILDREN,
     fresh: fresh, err: err, dn: dn, nd: nd, today: today, room: room, phoneKey: phoneKey, bjson: bjson, limited: limited,
     availability: availability, request: request, overview: overview, decide: decide, setRooms: setRooms, addBooking: addBooking };
 })();
@@ -305,7 +307,7 @@ var NUMBER_COLS = { nights: 1, adults: 1, children: 1, rate_usd: 1, total_usd: 1
 var ROOM_COLS = [['key', 'Key'], ['name', 'Room'], ['rate_usd', 'Price a night ($)'], ['rooms', 'Rooms'], ['sleeps', 'Sleeps']];
 var SETTINGS = [
   ['hold_hours', 'Hold hours', 24, 'How long a new request keeps its room off sale while reception decides. Set on the reception page.'],
-  ['counts_set_at', 'Room counts saved (GMT)', '', 'When reception last saved the room counts on the reception page.'],
+  ['counts_set_at', 'Room counts saved (GMT)', AWWRules.COUNTS_FROM.slice(0, 10) + ' ' + AWWRules.COUNTS_FROM.slice(11, 19), 'When the room counts on the Rooms tab were last saved. Empty = the website never shows a room as fully booked.'],
   ['alert_email', 'Alert email', 'off', 'book.php on the website already emails each request to the hotel. To get an extra alert from this sheet, put addresses here (separate several with commas). off = no extra alert.'],
   ['reception_page', 'Reception page', 'https://africawakawaka.com/admin/', 'The link in the alert emails.']
 ];

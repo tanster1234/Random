@@ -20,7 +20,8 @@ const counts = (g, t, c, h = 24) => ask(g, 'setRooms', { counts: c, hold_hours: 
   const head = g.tab('Bookings')[0];
   ok('setup: the Bookings headings', head.join('|') === 'Ref|Status|Room|Check-in|Check-out|Nights|Adults|Children|Name|Phone|Email|Source|Booking.com / Expedia number|Airport pickup|Flight lands|Flight|Note|Payment|Price a night ($)|Total ($)|Held until (GMT)|Received (GMT)|Answered (GMT)|ID', head);
   ok('setup: the three room types with rates and how many they sleep', JSON.stringify(g.tab('Rooms').slice(1)) === JSON.stringify([
-    ['deluxe', 'Deluxe Single Room', 115, 4, 2], ['balcony', 'Deluxe Single Room · Balcony, Pool View', 125, 4, 2], ['suite', 'Executive Suite · Resort View', 145, 2, 5]]), g.tab('Rooms'));
+    ['deluxe', 'Deluxe Single Room', 115, 2, 2], ['balcony', 'Deluxe Single Room · Balcony, Pool View', 125, 2, 2], ['suite', 'Executive Suite · Resort View', 145, 1, 5]]), g.tab('Rooms'));
+  ok('the hotel\'s counts (2 Deluxe, 2 Pool View, 1 Executive Suite) count from the start', JSON.stringify(left(g, 5, 7)) === '{"deluxe":2,"balcony":2,"suite":1}', left(g, 5, 7));
   const set = Object.fromEntries(g.tab('Settings').slice(1).map((r) => [r[0], r[1]]));
   ok('setup: the sheet\'s own alert email is off (book.php emails the hotel) and the reception link is africawakawaka.com/admin/', set['Alert email'] === 'off' && set['Reception page'] === 'https://africawakawaka.com/admin/', set);
   const src = (g.sheet('Bookings').getRange(300, head.indexOf('Source') + 1).getDataValidation() || {}).requireValueInList;
@@ -28,9 +29,10 @@ const counts = (g, t, c, h = 24) => ask(g, 'setRooms', { counts: c, hold_hours: 
   ok('the web address answers in a browser', /Africa Waka Waka bookings: this address works/.test(g.get()));
 }
 
-/* 2. a request from the booking drawer, before the room counts are set */
+/* 2. a request from the booking drawer, with the "counts saved" setting emptied (nothing is ever full) */
 {
-  const g = ready();
+  const g = ready(), rows = g.tab('Settings');
+  g.sheet('Settings').getRange(rows.findIndex((r) => r[0] === 'Room counts saved (GMT)') + 1, 2).setValue('');
   const av = ask(g, 'availability', { check_in: day(5), check_out: day(7) });
   ok('before the counts are set, the drawer is told not to show rooms left', av.counts_set === false && av.rooms.every((r) => r.left === null), av);
   const r = ask(g, 'request', guest());

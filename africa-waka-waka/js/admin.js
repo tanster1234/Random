@@ -308,7 +308,7 @@
     if (roomsDirty) return;
     ov.rooms.forEach(function (r) { var i = $('#rc-' + r.key); if (i) i.value = r.rooms; });
     $('#hold-h').value = ov.settings.hold_hours;
-    $('#rooms-saved').textContent = ov.settings.counts_set_at ? 'Last saved ' + when(ov.settings.counts_set_at) : 'Not saved yet: these numbers are placeholders. Change them to the hotel’s real counts and save.';
+    $('#rooms-saved').textContent = ov.settings.counts_set_at ? (ov.settings.counts_set_at === window.AWWRules.COUNTS_FROM ? 'The hotel’s counts, 30 Nov 2026. Change them here if a room is added or taken out of use.' : 'Last saved ' + when(ov.settings.counts_set_at)) : 'Not saved: the website never shows a room as fully booked until these are saved.';
   }
   $('#rooms-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -425,7 +425,7 @@
     var d = function (n) { return S.addDays(S.today(), n); }, first = null;
     var step = function (fn) { return function () { return Promise.resolve().then(fn).then(null, function () { return null; }); }; };
     return Promise.resolve()
-      .then(step(function () { return S.overview(14).then(function (o) { if (!o.settings.counts_set_at) return S.setRooms({ deluxe: 4, balcony: 4, suite: 2 }, 24); }); }))
+      .then(step(function () { return S.overview(14).then(function (o) { if (!o.settings.counts_set_at) return S.setRooms({ deluxe: 2, balcony: 2, suite: 1 }, 24); }); }))
       .then(step(function () { return S.request({ room: 'balcony', check_in: d(2), check_out: d(5), adults: 2, children: 0, name: 'Ama Mensah', email: 'ama@example.com', phone: '+44 7700 900101', arrival: '18:40', flight: 'SN 243', pickup: true }).then(function (r) { first = r.ref; }); }))
       .then(step(function () { return S.overview(14).then(function (o) { var b = o.requests.filter(function (x) { return x.ref === first; })[0]; if (b) return S.decide(b.id, 'confirm'); }); }))
       .then(step(function () { return S.addBooking({ room: 'suite', check_in: d(0), check_out: d(3), adults: 2, children: 2, name: 'Jonas Berg', email: '', source: 'booking.com', ota_ref: '4021334455', total_usd: '435' }); }))
