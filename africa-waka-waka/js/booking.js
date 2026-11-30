@@ -4,9 +4,12 @@
  * Opens from any [data-book] button (data-book="<room id>" preselects a room).
  * Flow: 1 dates + guests → 2 room → 3 details → 4 request sent.
  *
- * ▸ BOOKING: requests go to book.php on the hosting, which emails the hotel and sends the
- *   guest a copy (see BOOKINGS.md). A request is never a confirmed booking, and the tool
- *   says so at every step.
+ * ▸ BOOKING: with the hotel's Google Sheet set in booking-config.js, the room step shows what
+ *   is left for the dates, and each request is saved in the sheet (js/booking-store.js), where
+ *   reception confirms it on /admin. book.php then emails the hotel and sends the guest a copy,
+ *   as before. If the sheet can't be reached, the request still goes by email through book.php.
+ *   With no sheet set, requests go by email only (see BOOKINGS.md). A request is never a
+ *   confirmed booking, and the tool says so at every step.
  * ▸ ROOMS: rates live here and nowhere else; the room cards read them too.
  *   Rates confirmed by the hotel, September 2026.
  */
@@ -21,7 +24,12 @@
     // Shown to guests when a request cannot be sent.
     phone: "+232 90 417670",
   };
-  var MODE = "preview"; // becomes "email" once book.php reports it is set up
+  var MODE = "preview"; // becomes "email" once book.php reports it is set up, or "sheet" / "demo" with the store
+  var PHP_OK = false; // book.php is set up to send the emails
+  // The hotel's Google Sheet (or, for trying it out, this browser's demo store): rooms left, and where requests are kept.
+  var STORE = window.AWWStore && window.AWWStore.forDrawer ? window.AWWStore : null;
+  if (STORE) MODE = STORE.live ? "sheet" : "demo";
+  var AV = {}; // rooms left, by "checkin|checkout"
 
   var ROOMS = [
     { id: "deluxe", name: "Deluxe Single Room", size: "18 m²", sleeps: 2, beds: "1 Queen bed", rate: 115, art: { kind: "rings", tone: "indigo", seed: 3 }, photo: "assets/photos/room-deluxe.jpg" },
@@ -33,10 +41,11 @@
   // The one place a request leaves the browser. book.php emails it to reception and sends
   // the guest a copy; the wording of both emails lives there.
   function submitBooking(booking) {
-    if (MODE !== "email") return Promise.resolve({ ok: true, preview: true });
     if (booking.website) return Promise.resolve({ ok: true, guestEmailed: true }); // hidden field only bots fill
+    if (MODE !== "email") return Promise.resolve({ ok: true, preview: true });
     return post(booking, 20000).then(function (res) {
       if (res.error === "not_configured") {
+        PHP_OK = false;
         setMode("preview");
         return { ok: true, preview: true };
       }
@@ -58,7 +67,10 @@
     checked = true;
     post({ action: "status" }, 8000)
       .then(function (res) {
-        if (res.enabled === true) setMode("email");
+        if (res.enabled === true) {
+          PHP_OK = true;
+          if (!STORE) setMode("email");
+        }
       })
       .catch(function () {
         checked = false;
@@ -472,20 +484,65 @@
     });
   }
 
+  /* ---------------------------------------------------------------- rooms left */
+  // Asks the sheet what is left for the chosen dates, then draws the rooms again. Anything but a clear answer shows the
+  // rooms without counts, as before: reception still checks each request.
+  function avKey() {
+    return S.checkin && S.checkout ? iso(S.checkin) + "|" + iso(S.checkout) : "";
+  }
+  function fetchLeft() {
+    var k = avKey();
+    if (!STORE || !k || AV[k]) return;
+    AV[k] = { loading: true };
+    STORE.availability(iso(S.checkin), iso(S.checkout)).then(
+      function (a) {
+        var left = {};
+        if (a && a.counts_set) a.rooms.forEach(function (r) { left[r.key] = r.left; });
+        AV[k] = { left: a && a.counts_set ? left : null, at: Date.now() };
+      },
+      function () {
+        AV[k] = { left: null, at: Date.now() }; // no answer: show the rooms without counts, and ask again in a minute
+      }
+    ).then(function () {
+      if (S.step === 2 && avKey() === k) renderRooms();
+    });
+  }
+  function roomsLeft(id) {
+    var a = AV[avKey()];
+    if (!a || !a.left || a.left[id] == null) return null;
+    return a.left[id];
+  }
+
   /* ---------------------------------------------------------------- rooms */
   function renderRooms() {
     var n = S.checkin && S.checkout ? nightsBetween(S.checkin, S.checkout) : 1;
     var guests = S.adults + S.children;
     if (S.room && !fits(room(S.room))) S.room = null;
+    var av = AV[avKey()];
+    if (av && av.at && Date.now() - av.at > 60000) {
+      delete AV[avKey()]; // older than a minute: ask again
+      av = null;
+    }
+    fetchLeft();
+    av = AV[avKey()];
+    els.rooms.setAttribute("aria-busy", av && av.loading ? "true" : "false");
+    if (S.room && roomsLeft(S.room) === 0) S.room = null;
     els.rooms.innerHTML = ROOMS.map(function (r) {
-      var ok = guests <= r.sleeps;
+      var fitsParty = guests <= r.sleeps;
+      var left = roomsLeft(r.id);
+      var ok = fitsParty && left !== 0;
+      var status = "";
+      if (!fitsParty) status = '<p class="warn">Sleeps up to ' + r.sleeps + ", you have " + guests + " guests</p>";
+      else if (left === 0) status = '<p class="warn">Fully booked on these dates</p>';
+      else if (left === 1) status = '<p class="left">Last room for these dates</p>';
+      else if (left != null && left <= 3) status = '<p class="left">' + left + " left for these dates</p>";
       return (
         '<label class="bk-room' + (ok ? "" : " is-off") + '">' +
         '<input type="radio" name="bk-room" value="' + r.id + '"' + (S.room === r.id ? " checked" : "") + (ok ? "" : " disabled") + ">" +
         '<span class="bk-room-art" data-art="' + r.id + '"></span>' +
         "<span><h3>" + r.name + "</h3>" +
         '<p class="meta">' + r.size + " · " + r.beds + " · sleeps " + r.sleeps + "</p>" +
-        (ok ? "" : '<p class="warn">Sleeps up to ' + r.sleeps + ", you have " + guests + " guests</p>") +
+        status +
         "</span>" +
         '<span class="price"><b>' + money(r.rate * n) + "</b><small>" + money(r.rate) + " × " + plural(n, "night", "nights") + "</small></span>" +
         '<span class="tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span>' +
@@ -572,7 +629,7 @@
     // The guest's copy of the request, and the hotel's reply, go to this address.
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       f.email.closest(".field").classList.add("is-invalid");
-      note(email ? "That email address doesn’t look right. Please check it." : MODE === "email" ? "Please add your email, so we can send you a copy and confirm." : "Please add your email.", true);
+      note(email ? "That email address doesn’t look right. Please check it." : MODE === "email" || MODE === "sheet" ? "Please add your email, so we can send you a copy and confirm." : "Please add your email.", true);
       ok = false;
     }
     if (!ok) {
@@ -602,15 +659,31 @@
     };
     S.busy = true;
     renderFoot();
-    submitBooking(booking)
+    var sending = STORE && !booking.website ? saveToSheet(booking) : submitBooking(booking);
+    sending
       .then(function (res) {
         S.busy = false;
-        showDone(booking, res.preview ? "preview" : "email", res.guestEmailed !== false);
+        showDone(booking, res.demo ? "demo" : res.preview ? "preview" : "email", res.guestEmailed !== false);
       })
       .catch(function (err) {
         S.busy = false;
         renderFoot();
-        if (err.code === "email") {
+        if (err.code === "sold_out") {
+          delete AV[avKey()];
+          note("The " + r.name + " has just been booked for those dates. Go back to choose another room or other dates.", true);
+        } else if (err.code === "too_many_guests" || err.code === "bad_guests") {
+          note("That room doesn’t sleep " + plural(S.adults + S.children, "guest", "guests") + ". Go back to choose another room.", true);
+        } else if (err.code === "too_many") {
+          note("You already have three requests waiting. Reception will reply soon, or call " + BOOKING.phone + ".", true);
+        } else if (err.code === "bad_name") {
+          f.name.closest(".field").classList.add("is-invalid");
+          note("Please write your name without symbols like < or >.", true);
+        } else if (err.code === "bad_phone") {
+          f.phone.closest(".field").classList.add("is-invalid");
+          note("That phone number looks incomplete. Write it with the country code, or leave it empty.", true);
+        } else if (err.code === "bad_note") {
+          note("Please shorten your note, and leave out < and >.", true);
+        } else if (err.code === "email" || err.code === "bad_email") {
           f.email.closest(".field").classList.add("is-invalid");
           note("We couldn’t use that email address. Please check it.", true);
         } else if (err.code === "rate_limited") {
@@ -621,9 +694,62 @@
       });
   }
 
+  // With the sheet: save the request there (it checks the room is still free and gives the reference), then let
+  // book.php send the two emails as before. If the sheet can't be reached, the request goes by email alone.
+  function saveToSheet(booking) {
+    return STORE.request({
+      room: booking.room.id,
+      check_in: booking.checkin,
+      check_out: booking.checkout,
+      adults: booking.adults,
+      children: booking.children,
+      name: booking.guest.name,
+      email: booking.guest.email,
+      phone: booking.guest.phone,
+      arrival: booking.flight.arrival,
+      flight: booking.flight.number,
+      pickup: booking.airportPickup,
+      note: booking.notes,
+    }).then(
+      function (res) {
+        booking.ref = res.ref;
+        booking.sheet = true;
+        delete AV[booking.checkin + "|" + booking.checkout];
+        if (!STORE.live) return { ok: true, demo: true };
+        if (!PHP_OK) return { ok: true, guestEmailed: false };
+        return post(booking, 20000).then(
+          function (r) {
+            return { ok: true, guestEmailed: !!(r && r.ok && r.guestEmailed !== false) };
+          },
+          function () {
+            return { ok: true, guestEmailed: false };
+          }
+        );
+      },
+      function (err) {
+        // the sheet didn't answer: the request isn't lost, it goes by email as before
+        if ((err.code === "network" || err.code === "server" || err.code === "busy" || err.code === "sheet_changed") && PHP_OK) {
+          var was = MODE;
+          MODE = "email";
+          return submitBooking(booking).then(
+            function (r) {
+              MODE = was;
+              return r;
+            },
+            function (e) {
+              MODE = was;
+              throw e;
+            }
+          );
+        }
+        throw err;
+      }
+    );
+  }
+
   // The line under the email field: what happens to the address, or what's wrong with it.
   function defaultNote() {
-    return MODE === "email" ? "We’ll email you a copy of this request. Reception replies to that address to confirm." : "";
+    return MODE === "email" || MODE === "sheet" ? "We’ll email you a copy of this request. Reception replies to that address to confirm." : MODE === "demo" ? "Demo: this request is saved in this browser only, for trying the reception page." : "";
   }
   function note(text, isError) {
     els.note.textContent = text;
@@ -636,15 +762,17 @@
     els.doneTitle.textContent = "Thank you, " + first + ".";
     if (mode === "preview") {
       els.doneText.textContent = "This booking tool is still a preview, so your request was not sent to the hotel. To book now, call " + BOOKING.phone + " and quote " + b.ref + ".";
+    } else if (mode === "demo") {
+      els.doneText.textContent = "Demo: your request was saved in this browser only, not sent to the hotel. Open /admin on this device to see it as reception would.";
     } else {
       els.doneText.textContent =
         "Your request for the " + b.room.name + " has gone to our reception. " +
         (guestEmailed ? "A copy is on its way to " + b.guest.email + "." : "We couldn’t email you a copy, so please keep your reference.");
     }
-    if (els.doneCallout) els.doneCallout.hidden = mode === "preview";
+    if (els.doneCallout) els.doneCallout.hidden = mode !== "email";
     var rows = [
       ["Reference", b.ref, "ref"],
-      mode === "preview" ? null : ["Status", "Waiting for the hotel to confirm", "status"],
+      mode !== "email" ? null : ["Status", "Waiting for the hotel to confirm", "status"],
       ["Arrival", fmt(fromIso(b.checkin), true)],
       ["Departure", fmt(fromIso(b.checkout), true)],
       ["Guests", plural(b.adults, "adult", "adults") + (b.children ? ", " + plural(b.children, "child", "children") : "")],
@@ -659,7 +787,7 @@
       })
       .join("");
     go(4);
-    els.title.textContent = mode === "preview" ? "Preview only" : "Request sent";
+    els.title.textContent = mode === "preview" ? "Preview only" : mode === "demo" ? "Demo request saved" : "Request sent";
   }
 
   function escapeHtml(s) {

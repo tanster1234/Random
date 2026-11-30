@@ -23,6 +23,8 @@ const HOTEL_NAME = 'Africa Waka Waka';
 const HOTEL_PHONE = '+232 90 417670';
 const HOTEL_ADDRESS = 'Airport-Ferry Road, Lungi, Sierra Leone';
 const SITE_URL = 'https://africawakawaka.com';
+// The reception page, linked from the hotel's email when the request is also in the booking sheet.
+const ADMIN_URL = 'https://africawakawaka.com/admin/';
 
 // Each request is also added to this spreadsheet file, one level above the public website
 // folder, in case an email goes astray. Set it to '' to turn this off.
@@ -159,6 +161,8 @@ function clean_booking($in)
 
     return [
         'ref' => $ref,
+        // saved in the hotel's Google Sheet too (see booking/google/README.md): reception answers it on /admin
+        'sheet' => ($in['sheet'] ?? false) === true,
         'checkin' => $checkin,
         'checkout' => $checkout,
         'nights' => $nights,
@@ -255,7 +259,9 @@ function hotel_text($b)
     return "New booking request from the website.\n\n"
         . text_rows(hotel_rows($b))
         . "\nThe guest has been emailed a copy saying this is a request, not a confirmed booking, and that you will reply to confirm.\n"
-        . "Check availability, then reply to this email to answer the guest directly.\n";
+        . ($b['sheet']
+            ? "It is in the booking sheet: confirm or decline it on the reception page, " . ADMIN_URL . " , then reply to this email to answer the guest.\n"
+            : "Check availability, then reply to this email to answer the guest directly.\n");
 }
 
 function hotel_html($b)
@@ -264,7 +270,9 @@ function hotel_html($b)
         'New booking request',
         '<p style="margin:0 0 18px;">' . h($b['name']) . ' sent this from the website. They have been emailed a copy saying it is a request, not a confirmed booking, and that you will reply to confirm.</p>'
         . html_rows(hotel_rows($b))
-        . '<p style="margin:18px 0 0;">Check availability, then reply to this email to answer the guest directly.</p>'
+        . ($b['sheet']
+            ? '<p style="margin:18px 0 0;">It is in the booking sheet: <a href="' . ADMIN_URL . '" style="color:#b4502b;font-weight:bold;">confirm or decline it on the reception page</a>, then reply to this email to answer the guest.</p>'
+            : '<p style="margin:18px 0 0;">Check availability, then reply to this email to answer the guest directly.</p>')
     );
 }
 

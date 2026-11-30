@@ -1,5 +1,22 @@
 # Switching on real bookings
 
+## New: rooms left, a reception page and Booking.com / Expedia bookings (Google Sheet)
+
+The site now carries a booking system built on a free Google Sheet that the hotel owns:
+
+- The booking drawer shows how many rooms of each type are left for the chosen dates, and never offers a full one.
+- Each request is saved in the sheet. Reception confirms or declines it at **africawakawaka.com/admin**, which also has a
+  calendar of rooms left and the room counts.
+- Reception adds bookings from **Booking.com, Expedia**, the phone and the desk there. It can fill them in from a pasted
+  confirmation email. Those nights then come off sale on the website.
+- `book.php` keeps sending both emails described below. If Google can't be reached, the request still goes by email.
+
+It is off until the sheet's address is in `booking-config.js`. Until then everything works as described below, and
+`/admin` is a demo (username `admin`, password `admin`). Setup steps: `booking/google/README.md`. Tests:
+`booking/README.md`.
+
+## Booking requests by email
+
 Booking requests go to `book.php`, a small script on the website's GoDaddy hosting. For each
 request it sends two emails through the hosting's own mail, with no outside service or key:
 

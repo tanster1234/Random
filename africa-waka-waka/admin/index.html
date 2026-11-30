@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reception · Africa Waka Waka</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1420">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="../#book" aria-label="Africa Waka Waka reception. Open the website">
+      <img src="../assets/logo.jpg" alt="" width="400" height="300">
+      <span><b>Reception</b><small>Africa Waka Waka</small></span>
+    </a>
+    <div class="who"><span id="who"></span><button class="btn ghost small" id="signout" type="button" hidden>Sign out</button></div>
+  </div>
+  <div class="wrap" id="tabbar" hidden>
+    <div class="tabs" role="tablist" aria-label="Reception">
+      <button type="button" role="tab" id="t-req" aria-controls="p-req" aria-selected="true">Bookings <span class="n" id="req-n"></span></button>
+      <button type="button" role="tab" id="t-cal" aria-controls="p-cal" aria-selected="false" tabindex="-1">Calendar</button>
+      <button type="button" role="tab" id="t-rooms" aria-controls="p-rooms" aria-selected="false" tabindex="-1">Rooms</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <noscript><p class="err">The reception page needs JavaScript turned on.</p></noscript>
+  <p class="demo" id="demo-bar" hidden>Demo: everything here is saved on this device only. The real page keeps bookings in the hotel’s own Google Sheet, and reception signs in with a passcode. <button type="button" id="demo-clear">Clear demo data</button></p>
+
+  <section class="login" id="login" hidden aria-labelledby="login-h">
+    <div class="card">
+      <h1 id="login-h">Reception sign-in</h1>
+      <p class="sub">For hotel staff: booking requests, Booking.com and Expedia bookings, and room counts.</p>
+      <p class="demo" id="l-demo" hidden>Demo: the username and password are both <b>admin</b>. The real page asks for the hotel’s own passcode instead.</p>
+      <form id="login-form" novalidate>
+        <label class="f" for="l-user" id="l-user-f">Username<input type="text" id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+        <label class="f" for="l-pw"><span id="l-pw-label">Password</span><input type="password" id="l-pw" autocomplete="current-password" required></label>
+        <p class="err" id="l-err" role="alert"></p>
+        <button class="btn ok" type="submit" id="l-go">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <div class="notice" id="set-counts" hidden>
+      <p>Set how many rooms of each type the hotel has. Until then the website takes every request, and never shows a room as fully booked.</p>
+      <button class="btn gold small" type="button" data-tab="rooms">Set room counts</button>
+    </div>
+
+    <section id="p-req" role="tabpanel" aria-labelledby="t-req">
+      <div class="quick">
+        <button class="btn ota" type="button" id="add-ota"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Booking.com / Expedia booking</button>
+        <button class="btn line" type="button" id="add-desk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Phone or walk-in</button>
+      </div>
+      <div class="ph">
+        <div><h2>Waiting for you</h2><p class="stamp" id="stamp"></p></div>
+      </div>
+      <div class="list" id="req-list"></div>
+      <div class="ph"><h2>Coming up</h2></div>
+      <div class="list" id="up-list"></div>
+    </section>
+
+    <section id="p-cal" role="tabpanel" aria-labelledby="t-cal" hidden>
+      <div class="ph"><div><h2>Rooms left each night</h2><p class="sub">Confirmed bookings, from the website, Booking.com, Expedia, the phone and the desk, and requests on hold all count. At 0 the website shows that room as fully booked.</p></div></div>
+      <div class="cal-nav">
+        <button type="button" class="btn line small" id="cal-prev"><span aria-hidden="true">‹</span> Earlier</button>
+        <label class="cal-from"><span class="vh">Show the 14 nights from</span><input type="date" id="cal-from"></label>
+        <button type="button" class="btn line small" id="cal-next">Later <span aria-hidden="true">›</span></button>
+        <button type="button" class="cal-today" id="cal-today" hidden>Back to today</button>
+      </div>
+      <div class="cal-wrap"><table class="cal" id="cal"><caption class="vh">Rooms left of each type for the next 14 nights</caption></table></div>
+      <p class="legend"><span><i class="low" aria-hidden="true">1</i>Last room</span><span><i class="full" aria-hidden="true">0</i>Fully booked</span><span><i class="over" aria-hidden="true">−1</i>Overbooked: move a guest</span></p>
+    </section>
+
+    <section id="p-rooms" role="tabpanel" aria-labelledby="t-rooms" hidden>
+      <div class="ph"><div><h2>How many rooms the hotel has</h2><p class="sub">Set these once to the real numbers. The website never offers more rooms of a type than this.</p></div></div>
+      <form class="rooms" id="rooms-form" novalidate>
+        <div id="rm-rows"></div>
+        <label class="hold" for="hold-h">Hold new requests for <input type="number" id="hold-h" min="0" max="168" inputmode="numeric"> hours</label>
+        <p class="sub">While a request waits for you, its room stays off sale for this long. Requests hold at most half the rooms of each type, so a type with one room is never held. A lower number shortens holds already running; 0 means requests don’t hold rooms.</p>
+        <p class="err" id="rooms-err" role="alert"></p>
+        <button class="btn ok" type="submit" id="rooms-go">Save room counts</button>
+        <p class="saved" id="rooms-saved"></p>
+      </form>
+    </section>
+    <p class="foot">Africa Waka Waka · Airport-Ferry Road, Lungi · +232 90 417670</p>
+  </div>
+</main>
+
+<dialog id="add-dlg" aria-labelledby="add-h">
+  <form id="add-form" novalidate>
+    <div class="dlg-top"><h2 id="add-h">Add a booking</h2><button class="x" type="button" id="add-x" aria-label="Close">×</button></div>
+    <p class="sub" id="add-sub"></p>
+    <fieldset class="seg" id="a-src-set"><legend class="vh">Where it was booked</legend>
+      <label><input type="radio" name="a-src" value="booking.com"><span>Booking.com</span></label>
+      <label><input type="radio" name="a-src" value="expedia"><span>Expedia</span></label>
+      <label><input type="radio" name="a-src" value="phone"><span>Phone</span></label>
+      <label><input type="radio" name="a-src" value="walk-in"><span>Walk-in</span></label>
+      <label><input type="radio" name="a-src" value="other"><span>Other site</span></label>
+    </fieldset>
+
+    <details class="paste" id="paste">
+      <summary>Paste the confirmation email to fill this in</summary>
+      <label class="f" for="p-text"><span class="vh">The booking email</span><textarea id="p-text" rows="5" placeholder="Copy the whole email from Booking.com or Expedia and paste it here"></textarea></label>
+      <button class="btn line small" type="button" id="p-go">Fill in from the email</button>
+      <p class="p-out" id="p-out" aria-live="polite"></p>
+    </details>
+
+    <div class="two">
+      <label class="f" for="a-ref" id="a-ref-f"><span id="a-ref-l">Booking number</span><input type="text" id="a-ref" maxlength="40" autocomplete="off" spellcheck="false"></label>
+      <label class="f" for="a-total" id="a-total-f"><span>Total paid, $ <span class="opt">(optional)</span></span><input type="text" id="a-total" inputmode="decimal" maxlength="12" autocomplete="off"></label>
+    </div>
+    <label class="f" for="a-room">Room<select id="a-room"></select></label>
+    <div class="two">
+      <label class="f" for="a-ci">Check-in<input type="date" id="a-ci"></label>
+      <label class="f" for="a-co">Check-out<input type="date" id="a-co"></label>
+    </div>
+    <div class="two">
+      <label class="f" for="a-ad">Adults<select id="a-ad"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label class="f" for="a-ch">Children<select id="a-ch"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    </div>
+    <label class="f" for="a-nm">Guest’s name<input type="text" id="a-nm" maxlength="80" autocomplete="off"></label>
+    <div class="two">
+      <label class="f" for="a-ph"><span>Phone <span class="opt">(optional)</span></span><input type="tel" id="a-ph" inputmode="tel" maxlength="32" autocomplete="off"></label>
+      <label class="f" for="a-em"><span>Email <span class="opt">(optional)</span></span><input type="email" id="a-em" maxlength="120" autocomplete="off"></label>
+    </div>
+    <label class="f" for="a-note"><span>Note <span class="opt">(optional)</span></span><input type="text" id="a-note" maxlength="300" autocomplete="off"></label>
+    <p class="a-left" id="a-left" aria-live="polite"></p>
+    <p class="err" id="a-err" role="alert"></p>
+    <button class="btn ok" type="submit" id="a-go">Save booking</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../booking-config.js"></script>
+<script src="../js/booking-rules.js"></script>
+<script src="../js/booking-store.js"></script>
+<script src="../js/booking-paste.js"></script>
+<script src="../js/admin.js"></script>
+</body>
+</html>

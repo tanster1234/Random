@@ -34,7 +34,7 @@ DirectoryIndex index.html
   RewriteRule ^trip(/.*)?$ /#journeys [R=301,NE,QSD,L]
 
   # Keep the film source and notes private if the whole folder is ever uploaded
-  RewriteRule ^(src|dist|\.build-tools)(/|$) - [F,L]
+  RewriteRule ^(src|dist|booking|\.build-tools)(/|$) - [F,L]
   RewriteRule ^[^/]+\.(md|sh)$ - [F,L]
 </IfModule>
 

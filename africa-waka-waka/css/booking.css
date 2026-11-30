@@ -369,6 +369,16 @@
   font-weight: 700;
   color: var(--laterite);
 }
+.bk-room .left {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mangrove);
+}
+.bk-rooms[aria-busy="true"] .bk-room .meta::after {
+  content: " · checking rooms…";
+  color: var(--ink-3);
+}
 .bk-room .price {
   text-align: right;
 }
