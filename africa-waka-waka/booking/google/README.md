@@ -69,7 +69,7 @@ Paste the new `Code.gs` over the old one and save. Then go to **Deploy → Manag
   - The reception page is the easier way, and it checks the dates for you.
 - **Prices.** Website requests are totalled at the Rooms tab's prices. The website's room cards show the prices in `js/booking.js`, so change both together. A booking from Booking.com or Expedia keeps the total you type in.
 - **What counts as taken.** A night is off sale once confirmed bookings, plus requests still on hold, use every room of that type. Declined, cancelled and expired requests free the room.
-- **Holds.** A request holds its room while reception decides, for the hours set on Rooms. Requests hold at most half the rooms of a type on any night. That stops a burst of requests from taking a type off sale. Further requests still reach reception, marked as holding no room.
+- **Holds.** A request holds its room while reception decides, for the hours set on Rooms. Requests hold at most half the rooms of a type on any night, but always at least one, so a request for the one Executive Suite holds it. That stops a burst of requests from taking a type off sale. Further requests still reach reception, marked as holding no room.
 - **Limits.**
   - Stays are up to 60 nights, up to 18 months ahead, as the booking drawer already allows.
   - One email address or phone number can have three requests waiting.

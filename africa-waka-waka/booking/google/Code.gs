@@ -10,7 +10,7 @@
    checks its input, changes s in place and returns its answer, or throws an Error whose .code says why.
 
    A room is off sale on a night once confirmed bookings, plus requests still on hold, use every room of that type.
-   Requests hold at most half the rooms of a type on a night (rounded down), so a one-room type is never held.
+   Requests hold at most half the rooms of a type on a night (rounded down), but always at least one, so the one Executive Suite is held too.
    The room counts below are the hotel's own (Tanmay, 30 Nov 2026), so they count from the start: COUNTS_FROM stands in for
    "saved" until reception saves counts on /admin. With settings.counts_set_at empty, nothing is ever shown as fully booked. */
 var AWWRules = (function () {
@@ -188,7 +188,7 @@ var AWWRules = (function () {
     var a = dn(o.check_in), z = dn(o.check_out), on = limited(s);
     if (on && r.rooms - taken(s, r.key, a, z) < 1) throw err('sold_out');
     var hold = +s.settings.hold_hours || 0;
-    var until = on && hold > 0 && held(s, r.key, a, z) < Math.floor(r.rooms / 2) ? new Date(Date.now() + hold * 3600e3).toISOString() : null;
+    var until = on && hold > 0 && held(s, r.key, a, z) < Math.max(1, Math.floor(r.rooms / 2)) ? new Date(Date.now() + hold * 3600e3).toISOString() : null;
     var b = { id: uid(), ref: newRef(s), room: r.key, check_in: o.check_in, check_out: o.check_out, guests: p.guests, adults: p.adults, children: p.children,
       name: name, phone: phone, email: email, arrival: arrival, flight: flight, pickup: !!o.pickup, note: note, ota_ref: null,
       rate_usd: r.rate_usd, source: 'web', status: 'pending', payment_status: 'unpaid',

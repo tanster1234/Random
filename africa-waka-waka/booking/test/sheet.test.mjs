@@ -49,7 +49,7 @@ const counts = (g, t, c, h = 24) => ask(g, 'setRooms', { counts: c, hold_hours: 
   ok('stays up to 60 nights', ask(g, 'request', guest({ check_in: day(5), check_out: day(66), email: 'd@example.com' })).error === 'too_long' &&
     /^AWW-/.test(ask(g, 'request', guest({ check_in: day(5), check_out: day(65), email: 'd@example.com' })).ref || ''));
   ok('up to 18 months ahead', ask(g, 'request', guest({ check_in: day(549), check_out: day(551), email: 'e@example.com' })).error === 'too_far');
-  const g2 = ready(), r2 = (o) => ask(g2, 'request', guest({ phone: '', ...o }));
+  const g2 = ready(), r2 = (o) => ask(g2, 'request', guest({ room: 'deluxe', adults: 1, children: 0, phone: '', ...o }));
   ok('three waiting requests per email address, in any case', r2({ email: 'k@example.com' }).ref && r2({ email: 'K@example.com' }).ref && r2({ email: 'k@EXAMPLE.com' }).ref && r2({ email: 'k@example.com' }).error === 'too_many');
   ok('or per phone number, however it is written', r2({ email: 'p1@example.com', phone: '076 200 300' }).ref && r2({ email: 'p2@example.com', phone: '+232 76 200300' }).ref &&
     r2({ email: 'p3@example.com', phone: '0023276200300' }).ref && r2({ email: 'p4@example.com', phone: '+232 76 200 300' }).error === 'too_many');
@@ -66,7 +66,8 @@ const counts = (g, t, c, h = 24) => ask(g, 'setRooms', { counts: c, hold_hours: 
   const b = ask(g, 'request', guest({ room: 'deluxe', adults: 1, children: 0, email: 'a2@example.com' }));
   ok('the second does not (at most half the rooms are held)', b.hold_until === null && left(g, 5, 7).deluxe === 1, b);
   const s1 = ask(g, 'request', guest({ email: 'a3@example.com' }));
-  ok('a one-room suite is never held', s1.hold_until === null && left(g, 5, 7).suite === 1);
+  ok('the one-room suite is held too (always at least one room)', !!s1.hold_until && left(g, 5, 7).suite === 0, s1);
+  { const r5 = ask(g, 'request', guest({ email: 'a5@example.com', phone: '' })); ok('while it is held, a second suite request is refused', r5.error === 'sold_out', r5); }
   const ov = ask(g, 'overview', { days: 14 }, t);
   const sReq = ov.requests.find((x) => x.ref === s1.ref);
   ok('reception sees the request with its party and pickup', sReq && sReq.adults === 2 && sReq.children === 1 && sReq.pickup === true && sReq.flight === 'SN 243', sReq);
